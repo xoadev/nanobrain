@@ -4,10 +4,6 @@ IMAGES ?= $(notdir $(wildcard images/*))
 # What a pull request is compared with: CI checks out the merge commit, whose first parent is main.
 BASE ?= origin/main
 
-# The shared head of AGENTS.md, above its <!-- xoadev:end --> line, comes from AGENTS_URL.
-AGENTS_URL := https://xoa.dev/_dev/OSS_AGENTS.md
-AGENTS_SCRIPT := https://xoa.dev/_dev/agents.sh
-
 # Pinned tools, fetched into .tmp/bin and checked against their sha256: the same version here and in CI.
 BIN := .tmp/bin
 HADOLINT_VERSION := 2.15.1
@@ -42,12 +38,12 @@ endif
 
 LINTERS = $(BIN)/hadolint $(BIN)/shellcheck $(BIN)/actionlint $(BIN)/rumdl $(BIN)/typos $(BIN)/ruff
 
-.PHONY: help lint format test release changed-images agents-sync agents-check
+.PHONY: help lint format test release changed-images
 
 help: ## List the targets
 	@grep -hE '^[a-z%-]+:.*## ' $(MAKEFILE_LIST) | sed 's/:.*## /\t/' | sort
 
-lint: $(LINTERS) agents-check ## Dockerfiles, workflows, Markdown, typos, Python and the shared AGENTS.md head
+lint: $(LINTERS) ## Dockerfiles, workflows, Markdown, typos and Python
 	$(BIN)/hadolint images/*/Dockerfile
 	PATH="$(CURDIR)/$(BIN):$$PATH" $(BIN)/actionlint
 	$(BIN)/rumdl check --no-cache .
@@ -87,10 +83,6 @@ release: ## Run the release workflow on main: every image with changes, or IMAGE
 changed-images: ## The images whose folder differs from BASE, one per line
 	@git diff --name-only $(BASE)...HEAD -- images/ | cut -d/ -f2 | sort -u | while read -r image; do \
 	  [ -d "images/$$image" ] && echo "$$image"; done; true
-
-agents-sync agents-check: ## Sync (agents-sync) or check (agents-check) the shared head of AGENTS.md
-	@if s=$$(curl -fsS --max-time 20 '$(AGENTS_SCRIPT)'); then sh -c "$$s" agents $(@:agents-%=%) '$(AGENTS_URL)'; \
-	else echo "warning: $(AGENTS_SCRIPT) unreachable, $@ not run" >&2; [ $@ = agents-check ]; fi
 
 # $(call fetch,url,sha256): downloads url to $@.download and refuses it unless it matches sha256.
 define fetch
