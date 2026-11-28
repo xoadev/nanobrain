@@ -12,7 +12,7 @@ services:
   # Speech to text on the GPU, built by this repository. A tag is never rewritten, so the version
   # you set is always the same image until you change it.
   wyoming-whisper-gpu:
-    image: ghcr.io/xoadev/nanobrain/wyoming-whisper-gpu:${WHISPER_GPU_VERSION:?set it to a release from https://github.com/xoadev/nanobrain/releases}
+    image: ghcr.io/xoadev/nanobrain/wyoming-whisper-gpu:${WHISPER_GPU_VERSION:?set it to a release, as above}
     # int8_float16 keeps the int8 model in int8 on CUDA: without it, twice the memory.
     command: ["--model", "small-int8", "--language", "en", "--compute-type", "int8_float16"]
     volumes:
