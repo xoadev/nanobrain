@@ -1,0 +1,52 @@
+# Every push to main that touches images/ rewrites one draft per image, with xoa-base's workflow: convco reads the
+# conventional commits that touched images/<image>/ since its last tag and says its next X.Y.Z. The tag is
+# <image>-vX.Y.Z (no slash: a tag's name is also a path in its download URLs), and an image's release is never the
+# repository's latest, since there are several. Run by hand, it rewrites every image's draft. Publishing is
+# release.yaml.
+name: release-draft
+
+on:
+  push:
+    branches: [main]
+    paths: [images/**]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # The images there are, every folder under images/, from main only: a draft points at the commit this run is on.
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      images: ${{ steps.list.outputs.images }}
+    steps:
+      - name: On main
+        if: github.ref != 'refs/heads/main'
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          echo "::error title=Not main::drafts are rewritten from main, not $REF" >&2
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: list
+        run: |
+          images=$(find images -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort | jq -Rnc '[inputs]')
+          echo "images=$images" >> "$GITHUB_OUTPUT"
+
+  draft:
+    needs: list
+    strategy:
+      matrix:
+        image: ${{ fromJSON(needs.list.outputs.images) }}
+    permissions:
+      contents: write # rewrite the drafts
+    uses: xoadev/xoa-base/.github/workflows/release-draft.yml@4463d43d84bdbb41e42c98d4e9c3c62461b45f04 # v0.2.2
+    with:
+      paths: images/${{ matrix.image }}
+      tag-prefix: ${{ matrix.image }}-v
+      title: ${{ matrix.image }}
+      latest: false

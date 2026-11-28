@@ -30,11 +30,14 @@ README or an article knowing **why** each decision was taken, not only what to t
 - One folder per image in `images/<name>/`: `Dockerfile`, its locks, `check.py` and `README.md`.
 - **Each image has its own version, from convco**: the conventional commits that touched
   `images/<name>/` since its last tag `<name>-vX.Y.Z` say the next one (`feat` minor, `fix` patch,
-  `!` major). Run by hand from `main`, `release.yaml` publishes it to
-  `ghcr.io/xoadev/nanobrain/<name>:X.Y.Z` and makes the release with its changelog; a published tag
-  is never rewritten. So the pull request's title, the squash commit, is what versions the image:
-  `fix(wyoming-whisper-gpu): …` for a new lock, `feat(…)` for a new capability, and a type that does
-  not release (`docs`, `chore`) only for what does not change the image.
+  `!` major), and every push to `main` that touches it rewrites its draft (`release-draft.yaml`).
+  Run by hand from `main`, `release.yaml` publishes each image with a draft, or the one named,
+  through xoa-base's release workflow: `make release-image` builds and checks it on GitHub's arm64
+  runner, then it goes to `ghcr.io/xoadev/nanobrain/<name>:X.Y.Z`, attested, and the draft is
+  published; a published tag is never rewritten. So the pull request's title, the squash commit, is
+  what versions the image: `fix(wyoming-whisper-gpu): …` for a new lock, `feat(…)` for a new
+  capability, and a type that does not release (`docs`, `chore`) only for what does not change the
+  image.
 - **`check.py` runs inside the image, with no GPU**, and does what each real request does (Whisper
   decodes a WAV). A server that starts is not enough: a health check does not exercise the code
   path that breaks.

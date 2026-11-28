@@ -16,4 +16,4 @@ concurrency:
 
 jobs:
   title:
-    uses: xoadev/xoa-base/.github/workflows/title.yml@f954d79208ba1fc9819abd78dd5392cc30644e10 # v0.2.1
+    uses: xoadev/xoa-base/.github/workflows/title.yml@4463d43d84bdbb41e42c98d4e9c3c62461b45f04 # v0.2.2

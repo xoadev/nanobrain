@@ -73,10 +73,11 @@ how to repeat them.
 
 ## Working on it
 
-Everything runs through `make` (`make help` lists the targets). `make lint` runs on any machine;
-`make test` builds the images and runs each one's check inside it, which needs an arm64 machine
-with Docker. Compiling CUDA needs `nvcc`, not a GPU, so pull requests build on GitHub's arm64
-runners. [`AGENTS.md`](AGENTS.md) has the conventions.
+Everything runs through `make` (`make help` lists the targets). `make lint` runs on any machine with
+the linters of [xoa-base](https://github.com/xoadev/xoa-base), which each target names when one is
+missing; `make test` builds the images and runs each one's check inside it, under a deployment's
+restrictions, which needs an arm64 machine with Docker. Compiling CUDA needs `nvcc`, not a GPU, so
+pull requests build on GitHub's arm64 runners. [`AGENTS.md`](AGENTS.md) has the conventions.
 
 ## License
 
