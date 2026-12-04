@@ -1,5 +1,9 @@
 # Choosing the LLM of the house
 
+**On JetPack 7, LFM3 Omni 2B at 4 bits does the three jobs alone: it controls Home Assistant, it
+describes a door camera best of seven small models, and it transcribes speech as well as Whisper,
+faster** ([fifth try](#fifth-try-one-model-for-voice-vision-and-home-assistant)).
+
 **On a Jetson that also runs other services, Qwen3.5 2B at 4 bits, forced whole onto the GPU,
 answers a 2,500-token prompt in 3 s.** Qwen3.5 4B (`qwen3.5:4b`) scores better at controlling Home
 Assistant, but it did not fit on that Jetson's GPU; on one running only NanoBrain it is still to be
@@ -226,11 +230,42 @@ Two lessons for any Jetson:
 - **The GPU's memory is the system's memory**, and no process lists it as its own. To see it, read
   `tegrastats` or `/proc/meminfo`, not `docker stats`.
 
+### Fifth try: one model for voice, vision and Home Assistant
+
+**LFM3 Omni 2B (`lfm3-omni:2b`, 2 GB) wins, and can replace Whisper.** Measured on 2026-12-04 on the
+same Jetson, now on JetPack 7.2.1 with Ollama 0.40.16, beside Whisper, Piper, Immich's machine
+learning and Samba. Every model was forced onto the GPU (`num_gpu 99`), thinking off, one loaded at
+a time.
+
+| Model | Door photos (3) | Home Assistant (6) | Speech (6) | Writing | Free with all loaded |
+| --- | --- | --- | --- | --- | --- |
+| `lfm3-omni:2b` | 3, best detail | 6 | 5, 0.3-0.6 s | 42 tok/s | 1.6 GB |
+| `lfm3-vl:2b` | 3 | 6 | - | 39 tok/s | 2.6 GB |
+| `gemma4:e2b-it-qat` | 2 | 6, the best calls | 3 | 35 tok/s | 0.3 GB, swapping |
+| `bonsai-2:4b` | 3, the only one calling a delivery a package | 6 | - | 26 tok/s | 2.2 GB |
+| `qwen3.5:2b-q4_K_M` | 1 | 5, and it closed the garage when asked about it | - | 30 tok/s | 1.7 GB |
+| `gemma3:4b` | 3, inventing a package | no tool calling | - | 18 tok/s | 0.6 GB |
+| `lfm3-omni:2b-q8_0` | 2 | 6 | 4 | 32 tok/s | 0.9 GB |
+
+Whisper `small-int8` got the same 5 of 6 sentences in 0.6-0.9 s. `bonsai-2:9b` (3.2 GB) was slower
+and worse than its 4B. The free memory includes Whisper's ~0.8 GB, which the Omni model frees.
+
+- **Door photos**: three public ones, a Ring doorbell capture with a man and parked cars, delivery
+  bags at a door and an empty door with its number, each asked to describe, to name any person,
+  vehicle or package, and to read the number. The table counts the photos read right.
+- **Home Assistant**: six Spanish orders against six entities, with HA's intent tools and the names,
+  areas and domains as enums. With free strings, the LFM models answered entity ids instead of
+  names. A real HA exposes many more entities, so this is a floor, not the score of the fourth try.
+- **Speech**: six Spanish orders synthesized by Piper, sent as WAV in the chat request. Ollama's
+  `/v1/audio/transcriptions` also takes them, which is how a Wyoming proxy can stand in for Whisper.
+- **Not measured**: the household's own cameras and voices, Galician speech, and how the single
+  model copes when a camera and a voice order arrive together; Ollama serves one at a time.
+
 ### On a Jetson running only NanoBrain
 
 | Measure | Qwen3.5 4B |
 | --- | --- |
 | `assist-mini` accuracy | Not measured yet |
 | Order latency, median / slowest tenth | Not measured yet |
-| Image question, prompt / writing speed | Not measured yet |
-| Memory, model / Jetson free with Whisper | Not measured yet |
+| Image question, prompt / writing speed | See the [fifth try](#fifth-try-one-model-for-voice-vision-and-home-assistant) |
+| Memory, model / Jetson free with Whisper | See the [fifth try](#fifth-try-one-model-for-voice-vision-and-home-assistant) |
