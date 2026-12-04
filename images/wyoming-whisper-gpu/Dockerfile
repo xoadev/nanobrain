@@ -2,8 +2,8 @@
 # here with CUDA. Three stages, so only the last one ships: JetPack compiles the C++ library, Debian builds the Python
 # side against the distroless image's own Python, and distroless runs it with no shell nor package manager.
 #
-# The JetPack must match the machine's L4T and CUDA (`cat /etc/nv_tegra_release` on the Jetson): for another one,
-# change L4T_TAG, its digest and CUDA_ARCH. Debian and distroless go together: the virtualenv points at the same
+# The image's CUDA must not be newer than the machine's driver (`nvidia-smi` on the Jetson): a newer driver runs it, so
+# this JetPack 6 build also runs on JetPack 7. For an older driver, change L4T_TAG, its digest and CUDA_ARCH. Debian and distroless go together: the virtualenv points at the same
 # /usr/bin/python3.
 ARG L4T_TAG=r36.4.0
 FROM nvcr.io/nvidia/l4t-jetpack:${L4T_TAG}@sha256:34ccf0f3b63c6da9eee45f2e79de9bf7fdf3beda9abfd72bbf285ae9d40bb673 AS library

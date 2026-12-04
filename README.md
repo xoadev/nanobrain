@@ -48,8 +48,9 @@ publish theirs, so NanoBrain documents how to use them instead of rebuilding the
 
 ## Hardware
 
-A **Jetson Orin Nano Super**, with 8 GB shared by the CPU and the GPU, on **JetPack 6.2** (L4T
-R36.4, CUDA 12.6). The images are arm64 only. Another JetPack is a change of build arguments, not a
+A **Jetson Orin Nano Super**, with 8 GB shared by the CPU and the GPU, built on **JetPack 6.2** (L4T
+R36.4, CUDA 12.6) and also running on **JetPack 7.2.1**, whose newer driver runs them unchanged. The
+images are arm64 only. Another JetPack is a change of build arguments, not a
 fork: see each image's README.
 
 The shared memory is the constraint that shapes everything else. The GPU has no memory of its own,
