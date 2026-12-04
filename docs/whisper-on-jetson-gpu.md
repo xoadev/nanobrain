@@ -30,7 +30,8 @@ talks to CUDA, and its wheels on PyPI for arm64 are built for the CPU only. Upst
 has CUDA only for amd64.
 
 So the image compiles CTranslate2 itself, on NVIDIA's `l4t-jetpack` image, which carries `nvcc` and
-the CUDA libraries matching the Jetson's JetPack. Two details matter:
+the CUDA libraries. Their CUDA must not be newer than the Jetson's driver; an older one runs (see
+[On JetPack 7](#on-jetpack-7)). Two details matter:
 
 - **The architecture**: `CUDA_ARCH=8.7` is Orin. Compiling for one architecture only is what keeps
   the build in about 10 minutes.
@@ -43,3 +44,27 @@ the CUDA libraries matching the Jetson's JetPack. Two details matter:
 The GPU shares the Jetson's 8 GB with everything else, the LLM included. The first build of this
 image was 10.3 GB and used 1.7 GiB of memory; the next two articles bring it down to
 [831 MB](whisper-image-size.md) and [589 MiB](whisper-memory-int8-float16.md).
+
+## On JetPack 7
+
+The image built on JetPack 6 runs unchanged on JetPack 7.2.1: its driver (CUDA 13.2) runs the CUDA
+12.6 the image carries, and the process loads `libcublasLt.so.12` on the GPU. Rebuilding it on CUDA
+13.2 gains nothing:
+
+| | CUDA 12.6 image | Rebuilt on CUDA 13.2 |
+| --- | --- | --- |
+| Median of 30 transcriptions | 0.697 s | 0.706 s |
+| p90 | 0.768 s | 0.762 s |
+| Memory after use | 921 MiB | 1002 MiB |
+| Image size | 1.29 GB | 1.7 GB |
+
+- **Hardware**: Jetson Orin Nano Super, 8 GB, JetPack 7.2.1 (L4T R39.2.1, driver 595.78).
+- **Software**: this image's 0.1.0, and the same Dockerfile on
+  `nvcr.io/nvidia/cuda:13.2.1-devel-ubuntu24.04` with cuBLAS 13, both with `small-int8`, Spanish,
+  `int8_float16`.
+- **Date**: 2026-12-04.
+- **Method**: five sentences synthesized once by Piper, sent to both servers over Wyoming in turns,
+  six rounds after a warm-up, timing each request from the client on the LAN. Both returned the
+  same text.
+
+The rebuild is worth it only when something needs CUDA 13 or the driver stops running CUDA 12.

@@ -16,8 +16,10 @@ image, the model arguments, a volume for the models and the GPU.
 Then, in Home Assistant, add the **Wyoming Protocol** integration with the Jetson's host and port
 `10300`, and pick it as the speech-to-text engine of your Assist pipeline.
 
-The Jetson needs the NVIDIA Container Toolkit, which JetPack installs; `deploy.resources` is how
-Compose hands it the GPU.
+The Jetson needs the NVIDIA Container Toolkit; `deploy.resources` is how Compose hands it the GPU.
+SDK Manager installs it; a Jetson flashed with the bare BSP needs
+`apt install nvidia-container-toolkit` and `nvidia-ctk runtime configure --runtime=docker`, then a
+restart of Docker.
 
 ## Arguments
 
