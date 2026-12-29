@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1.29.0@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 # Wyoming's faster-whisper on the Jetson's GPU. PyPI's CTranslate2 wheels for arm64 are CPU only, so it is compiled
 # here with CUDA. Three stages, so only the last one ships: JetPack compiles the C++ library, Debian builds the Python
 # side against the distroless image's own Python, and distroless runs it with no shell nor package manager.
