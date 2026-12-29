@@ -44,6 +44,10 @@ updates:
     commit-message:
       prefix: fix
       include: scope
+    # The lock moves as one: httpx2 pins its exact httpcore2, and --no-deps installs a mismatch without a word.
+    groups:
+      python:
+        patterns: ["*"]
     ignore:
       # av 19 dropped an argument faster-whisper 1.2.1 passes to av.open; 17 is the one tried since.
       - dependency-name: av
