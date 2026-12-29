@@ -34,7 +34,7 @@ RUN cmake -S /src -B /src/build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFI
     && cmake --install /src/build \
     && cp -a /usr/local/cuda/lib64/libcublas.so.12* /usr/local/cuda/lib64/libcublasLt.so.12* /opt/ctranslate2/lib/
 
-FROM debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2 AS python
+FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS python
 
 # hadolint ignore=DL3008 # the pin is the base's digest: a pinned apt version breaks once the archive drops it
 RUN apt-get update \
