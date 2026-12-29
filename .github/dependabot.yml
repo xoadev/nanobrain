@@ -52,5 +52,8 @@ updates:
       # av 19 dropped an argument faster-whisper 1.2.1 passes to av.open; 17 is the one tried since.
       - dependency-name: av
         versions: [">=18"]
+      # faster-whisper 1.2.1 requires tokenizers<1, and --no-deps would install 1 without a word.
+      - dependency-name: tokenizers
+        versions: [">=1"]
       # CTranslate2 pins the pybind11 it builds with (python/install_requirements.txt): it moves with it.
       - dependency-name: pybind11
